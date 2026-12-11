@@ -1,0 +1,141 @@
+Betti-Preserving Cellular Forman-Ricci Flow:
+Mitigating Over-Squashing on Regular Cell Complexes
+
+Aryan Padarthi, Ethan Ye, Johnathan Luu, Lucas Wu
+Allen High School, Allen, TX
+{aryan.padarthi, ethan.ye, johnathan.luu, lucas.wu}@student.allenisd.org
+
+Jacob Rush (Faculty Advisor)
+Allen ISD, Allen, TX
+jacobw.rush@allenisd.org
+
+================================================================================
+ABSTRACT
+================================================================================
+Higher-order message passing on regular cell complexes (CW Networks) exceeds 1-WL expressivity but remains vulnerable to over-squashing across topological bottlenecks. While graph rewiring mitigates bottlenecks by adding edges, each added edge creates a new 1-cycle on a cell complex, corrupting the first Betti number \beta_1. We propose Betti-Preserving Cellular Forman-Ricci Flow (BP-CFRF), which identifies bottleneck edges under weighted augmented Forman-Ricci curvature, introduces 2-hop shortcuts concurrently triangulated with 2-cells, and applies curvature-driven edge reweighting. We prove that each surgery step strictly preserves all Betti numbers (\Delta\beta_0=\Delta\beta_1=\Delta\beta_2=0) and strictly decreases total effective resistance. On three synthetic bottleneck complexes, BP-CFRF reduces total effective resistance by 44--69% and expands the Hodge 1-Laplacian spectral gap 2.9--4.8x. On a NeighborsMatch benchmark adapted to Barbell complexes, shortcut rewiring doubles accuracy at bridge length L = 2 (41.6% vs 20.7% unrewired), but Betti-preserving 2-cells give no accuracy advantage over the same shortcuts without faces, and all models decay to chance for L >= 6.
+
+================================================================================
+1. INTRODUCTION
+================================================================================
+Graph Neural Networks (GNNs) face two fundamental limitations: (i) an expressive ceiling bounded by the 1-Weisfeiler-Leman (1-WL) test (Xu et al., 2018; Morris et al., 2019), preventing them from detecting higher-order cycles and substructures, and (ii) over-squashing (Alon & Yahav, 2021; Topping et al., 2022; Di Giovanni et al., 2023), where exponential neighborhood growth compresses long-range messages into fixed-size node representations across graph bottlenecks. CW Networks (CWNs) (Bodnar et al., 2021) elevate message passing to regular 2-cell complexes (X_0, X_1, X_2), overcoming 1-WL expressivity. Yet, message transmission across topological bottlenecks remains vulnerable to over-squashing (Giusti, 2024).
+
+On graphs, over-squashing is intimately governed by negative discrete Ricci curvature (Topping et al., 2022). While graph rewiring methods such as SDRF (Topping et al., 2022), FoSR (Karhadkar et al., 2023), and BORF (Nguyen et al., 2023) relieve 1-skeleton bottlenecks, they alter topological invariants by creating new 1-cycles, corrupting the homology ranks that cell complexes explicitly encode. Similarly, resistance-based graph rewiring (Black et al., 2023) mutates \beta_1.
+
+Contributions:
+We introduce BP-CFRF, unifying discrete curvature flow with homological surgery on cell complexes:
+(1) Exact Homology Preservation: We formulate BP-CFRF topological surgery and prove that every 2-hop shortcut addition concurrently triangulated with a 2-cell strictly preserves all Betti numbers (\Delta\beta_0=\Delta\beta_1=\Delta\beta_2=0).
+(2) Rayleigh Resistance Monotonicity: We prove via Rayleigh's Monotonicity Principle that each surgery step strictly decreases total effective resistance R_tot, dissipating topological bottlenecks relevant to over-squashing (Black et al., 2023).
+(3) Comprehensive Empirical Benchmarks: Across benchmark complexes (Barbell, Ring-of-Cliques, Tree-Cycle), BP-CFRF achieves 44--69% resistance dissipation and 2.9--4.8x spectral gap expansion. On multi-hop NeighborsMatch (5 random seeds), we compare against graph-only rewiring, random surgery, and a no-faces control.
+
+================================================================================
+2. MATHEMATICAL FRAMEWORK
+================================================================================
+
+2.1 Cell Complexes and Hodge Operators
+Let X = (X_0, X_1, X_2) be a finite regular 2-cell complex with node set X_0, edge set X_1, and 2-cell set X_2. Oriented boundary operators \partial_k: C_k -> C_{k-1} satisfy \partial_1 \circ \partial_2 = 0, represented by incidence matrices B_1 \in {-1,0,1}^{|X_0| \times |X_1|} and B_2 \in {-1,0,1}^{|X_1| \times |X_2|}. Topological Betti numbers are defined as \beta_0 = |X_0| - rank(B_1) and \beta_1 = |X_1| - rank(B_1) - rank(B_2). For edge conductances W_1 = diag(w_e) > 0 and face conductances W_2 = diag(w_f) > 0, the Hodge 1-Laplacian (Lim, 2020) is \Delta_1 = W_1 B_1^T B_1 + B_2 W_2 B_2^T W_1^{-1}. Although \Delta_1 is non-symmetric under general weights, it is similar to the symmetric positive semi-definite operator W_1^{1/2} B_1^T B_1 W_1^{1/2} + W_1^{-1/2} B_2 W_2 B_2^T W_1^{-1/2}, guaranteeing a real, non-negative spectrum and a well-defined spectral gap \lambda_1(\Delta_1) governing diffusion beyond ker(\Delta_1).
+
+2.2 Augmented Cellular Forman-Ricci Curvature
+Motivated by the Bochner-Weitzenbock decomposition on cell complexes (Forman, 2003), discrete Ricci curvature acts as the zero-order obstacle to diffusion. For regular 2-complexes with edge weights w_e > 0 and face weights w_f = (1 / |f|) \sum_{\hat{e} \in \partial f} w_{\hat{e}}, we adopt the weighted augmented Forman-Ricci curvature:
+  Ric_F(e) = 2 - \sum_{e' \sim u, e' \neq e} (1 / \sqrt{w_e w_{e'}}) - \sum_{e'' \sim v, e'' \neq e} (1 / \sqrt{w_e w_{e''}}) + \sum_{f \succ e} max(0, 6 - |f|) (w_e / w_f),
+where f \succ e denotes 2-cells containing e, and |f| is the boundary cycle length. This extends Forman's curvature to weighted 2-complexes (Forman, 2003; Sreejith et al., 2016). While the max(0, 6 - |f|) truncation departs from classical Forman curvature for polygons with |f| > 6, every 2-cell in our benchmark complexes is a triangle (|f|=3), where each face contributes 6 - 3 = +3, reducing for unweighted complexes (w \equiv 1) to the Augmented Forman-Ricci Curvature (AFRC) of Fesser & Weber (2023): Ric_F(e) = 4 - deg(u) - deg(v) + 3\gamma(e), with \gamma(e) the incident triangle count.
+
+2.3 BP-CFRF: Topological Surgery and Curvature-Driven Reweighting
+
+Theorem 1 (Betti Number Invariance under BP-CFRF Surgery):
+Let X = (X_0, X_1, X_2) be a regular 2-complex. Suppose bottleneck edge e = (u,v) with Ric_F(e) < \tau is relieved by selecting a 2-hop candidate w \in N(u) \setminus N[v] (adding e'=(v,w), f=[u,v,w]) or w \in N(v) \setminus N[u] (adding e'=(u,w), f=[u,v,w]). Then all Betti numbers are invariant: \Delta\beta_0 = \Delta\beta_1 = \Delta\beta_2 = 0.
+
+Proof:
+Without loss of generality, let w \in N(u) \setminus N[v] with shortcut e' = (v,w). Since v and w already lie in the same connected component, adding e' introduces no new 0-cells (\Delta |X_0| = 0) and \partial_1(e') = w - v = \partial_1(e_{uw}) - \partial_1(e_{uv}) is linearly dependent on existing columns, yielding \Delta rank(B_1) = 0 and \Delta\beta_0 = 0. Attaching 2-cell f = [u,v,w] introduces a column in B_2 with non-zero entry \pm 1 on row e', while all existing |X_2| columns have entry 0 on row e'. Thus, the new column is linearly independent of existing columns, giving \Delta rank(B_2) = +1. Because \Delta |X_1| = +1, we obtain \Delta\beta_1 = \Delta |X_1| - \Delta rank(B_1) - \Delta rank(B_2) = 1 - 0 - 1 = 0. Finally, for 2-cavities \Delta\beta_2 = \Delta |X_2| - \Delta rank(B_2) = 1 - 1 = 0.
+
+Proposition 1 (Effective Resistance Monotonicity under BP Surgery):
+Let R_tot(X) = (1/2) \sum_{u,v \in X_0} R_eff(u,v) denote total effective resistance on the 1-skeleton with conductances w_e > 0. Under fixed edge weights, adding shortcut edge e' = (v,w) with conductance w_{e'} > 0 strictly decreases total effective resistance: R_tot(X') < R_tot(X).
+
+Proof:
+By parallel circuit addition across v, w, the updated pairwise resistance satisfies R'_eff(v,w) = (R_eff(v,w)^{-1} + w_{e'})^{-1} < R_eff(v,w). By Rayleigh's Monotonicity Principle (Bollobas, 1998), all other pairwise resistances R_eff(i,j) are non-increasing, guaranteeing a strict decrease in R_tot(X). For graph MPNNs, Black et al. (2023) relate lower effective resistance to higher Jacobian sensitivity; extending this theoretical bound to CWNs is an important open direction.
+
+Algorithm 1: Betti-Preserving Cellular Forman-Ricci Flow (BP-CFRF)
+Require: Complex X=(X_0, X_1, X_2), iterations T=4, threshold \tau=-1.0, learning rate \eta=0.15
+1: For t = 1 to T do:
+2:   Compute Ric_F(e) for all e in X_1 via Eq. (1); find e* = (u,v) = argmin_e Ric_F(e)
+3:   If Ric_F(e*) < \tau then:
+4:     Form candidate set C = {(e'=(v,w), f=[u,v,w]) | w \in N(u) \setminus N[v]} \cup {(e'=(u,w), f=[u,v,w]) | w \in N(v) \setminus N[u]}
+5:     Select (\hat{e}, \hat{f}) = argmin_{(e',f) \in C} R_tot(X \cup {e', f}) (ties broken by minimum node index)
+6:     Update X <- (X_0, X_1 \cup {\hat{e}}, X_2 \cup {\hat{f}})  [Exact Homology Preservation by Thm 1]
+7:   End If
+8:   w_e <- clip(w_e - \eta(Ric_F(e) - \overline{Ric}_F)w_e, 0.2, 5.0)  [Curvature-driven edge reweighting]
+9: End For
+10: Return Rewired 2-complex X
+
+================================================================================
+3. EXPERIMENTS
+================================================================================
+
+Benchmark Complexes:
+We evaluate BP-CFRF on three canonical bottleneck complexes:
+(1) Barbell (two K_6 cliques connected by a bridge of 4 intermediate nodes; 16 nodes, 35 edges, 40 faces, \beta=(1,0))
+(2) Ring-of-Cliques (5 filled K_5 cliques in a cycle; 25 nodes, 55 edges, 50 faces, \beta=(1,1))
+(3) Tree-Cycle (depth-3 balanced binary tree with triangular 2-cells at leaf siblings; 15 nodes, 18 edges, 4 faces, \beta=(1,0))
+
+--------------------------------------------------------------------------------
+Table 1: Ablation analysis across benchmark complexes (\Delta\beta_0=\Delta\beta_1=0)
+--------------------------------------------------------------------------------
+Dataset           Rewiring Mode    |X_1|  |X_2|  \kappa_min   R_tot   R_tot Red.  \lambda_1(\Delta_1) (Gain)
+--------------------------------------------------------------------------------
+Barbell           Initial Complex     35     40     -4.00    353.33     ---       0.0594 (1.0x)
+\beta=(1,0)       Random Surgery      39     44     -3.00    190.86   -46.0%      0.1191 (2.0x)
+                  Weights-Only        35     40     -1.05    147.20   -58.3%      0.1799 (3.0x)
+                  Surgery-Only        39     44    -10.00    101.26   -71.3%      0.3662 (6.2x)
+                  BP-CFRF (Full)      37     42     -0.77    111.02   -68.6%      0.2835 (4.8x)
+--------------------------------------------------------------------------------
+Ring-of-Cliques   Initial Complex     55     50     -6.00    428.57     ---       0.2033 (1.0x)
+\beta=(1,1)       Random Surgery      59     54     -7.00    315.22   -26.4%      0.2747 (1.4x)
+                  Weights-Only        55     50     -2.31    308.57   -28.0%      0.3643 (1.8x)
+                  Surgery-Only        59     54     -7.00    295.72   -31.0%      0.2700 (1.3x)
+                  BP-CFRF (Full)      59     54     -2.56    241.41   -43.7%      0.5975 (2.9x)
+--------------------------------------------------------------------------------
+Tree-Cycle        Initial Complex     18      4     -2.00    328.00     ---       0.0968 (1.0x)
+\beta=(1,0)       Random Surgery      22      8     -4.00    243.00   -25.9%      0.1122 (1.2x)
+                  Weights-Only        18      4     -0.30    235.06   -28.3%      0.1675 (1.7x)
+                  Surgery-Only        22      8     -2.00    172.38   -47.4%      0.2565 (2.6x)
+                  BP-CFRF (Full)      21      7     -0.66    174.05   -46.9%      0.3071 (3.2x)
+--------------------------------------------------------------------------------
+
+Ablation & Pareto Trade-Off Analysis:
+Table 1 and Figure 1 disentangle topological surgery and curvature-driven reweighting:
+(i) Pareto Robustness: Rather than dominating on every individual metric, Full BP-CFRF achieves a balanced Pareto trade-off: it is the only configuration within 3 percentage points of the best R_tot reduction and within 0.4 of the best \kappa_min across all three complexes. While Surgery-Only achieves strong resistance drops (71.3% on Barbell), it degrades combinatorial \kappa_min to -10.00 due to increased vertex degree; Full BP-CFRF regularizes curvature to -0.77 while maintaining 68.6% resistance dissipation.
+(ii) Random Surgery Control: Budget-matched random triangulation reduces R_tot less than resistance-guided surgery on all three complexes (46.0 vs 71.3%, 26.4 vs 31.0%, 25.9 vs 47.4%), as expected since line 5 explicitly minimizes R_tot; curvature effects are mixed.
+(iii) Conductance Regularization: Total conductance of the Full rewired complex grows by at most 1.3x (35.0 -> 41.5 on Barbell, 55.0 -> 65.5 on Ring, 18.0 -> 23.3 on Tree, including added edges), too little to explain the 2.9--4.8x spectral gap gains through uniform rescaling.
+
+--------------------------------------------------------------------------------
+Table 2: NeighborsMatch multi-hop classification accuracy (%, mean \pm std over 5 seeds)
+Barbell complexes across bridge lengths L (L intermediate bridge nodes, L+1 bridge edges).
+Chance level: 20.0%.
+--------------------------------------------------------------------------------
+Model / Architecture                  L = 2           L = 4           L = 6           L = 8
+--------------------------------------------------------------------------------
+GCN (1-skeleton baseline)          20.1 \pm 0.8    19.6 \pm 1.1    20.4 \pm 1.6    20.3 \pm 1.1
+GIN (1-skeleton baseline)          23.6 \pm 2.6    20.7 \pm 1.7    20.4 \pm 1.6    21.0 \pm 1.2
+GIN + Shortcuts (Graph rewiring)   38.6 \pm 3.6    29.2 \pm 7.6    20.8 \pm 2.3    20.6 \pm 1.6
+CWN (Unrewired complex)            20.7 \pm 1.3    20.2 \pm 1.1    20.6 \pm 1.2    20.5 \pm 1.3
+CWN + Random Surgery               37.4 \pm 2.6    19.3 \pm 1.5    20.5 \pm 1.3    20.1 \pm 1.3
+CWN + Surgery Without Faces        40.5 \pm 2.1    33.7 \pm 2.9    20.1 \pm 1.3    20.5 \pm 1.3
+CWN + Surgery-Only (With Faces)    39.2 \pm 2.2    37.1 \pm 2.8    20.1 \pm 1.3    20.5 \pm 1.3
+CWN + BP-CFRF (Full)               41.6 \pm 1.7    21.0 \pm 2.7    20.4 \pm 1.3    20.5 \pm 1.3
+--------------------------------------------------------------------------------
+
+Over-Squashing Benchmark: NeighborsMatch on Cell Complexes:
+To test bottleneck information transfer under controlled conditions, we adapt the NeighborsMatch protocol of Alon & Yahav (2021) to Barbell cell complexes with bridge lengths L \in {2, 4, 6, 8} (L intermediate bridge nodes, L+1 bridge edges). The 6 left-clique nodes each store a key (permutation of 6) and a value in {0,...,4}. A target node in the right clique receives a query key and must predict the corresponding value (chance level: 20%). We train on 1000 instances, validate on 250, and evaluate on 500 held-out instances over 150 epochs (Adam, lr=10^{-3}, patience 25) across 5 random seeds (42--46) with model depth L+3 and hidden dimension 64. CWN models operate directly on the provided complexes without automatic cycle lifting (ensuring the no-faces control does not synthetically re-introduce 2-cells), with Full BP-CFRF utilizing curvature-reweighted Hodge operators.
+
+As reported in Table 2, 1-skeleton MPNNs and unrewired CWNs perform near chance across all bridge lengths (20.1--23.6% at L = 2). Introducing shortcut edges significantly improves information transfer at short bridge length (41.6% for Full BP-CFRF, 40.5% for Surgery Without Faces, and 38.6% for GIN+Shortcuts at L = 2). At L = 4, surgery retains signal with or without faces (37.1% vs 33.7%), so 2-cell attachments do not harm transfer, whereas Full BP-CFRF falls to 21.0%. On this complex (the Barbell of Table 1), reweighting lifts \kappa_min above \tau after two surgery steps, so Full adds 2 shortcuts versus 4 for Surgery-Only; the drop reflects reweighting and its reduced shortcut budget together, which we do not separate here. For L >= 6, all models decay to chance under our training budget, highlighting the ongoing challenge of mitigating deep topological bottlenecks.
+
+================================================================================
+4. CONCLUSION
+================================================================================
+We presented BP-CFRF, a discrete geometric framework for mitigating over-squashing on regular 2-cell complexes. We proved exact homology preservation (\Delta\beta_0=\Delta\beta_1=\Delta\beta_2=0) and Rayleigh resistance monotonicity. Controlled empirical evaluations confirm up to 68.6% resistance dissipation, robust spectral gap expansion, and clear characterization of cellular bottleneck transfer. Homology preservation comes at no cost to resistance reduction, but we find no downstream accuracy benefit from it on NeighborsMatch, and full BP-CFRF's reweighting reduces its shortcut budget, hurting transfer at L = 4.
+
+AI-Use Disclosure:
+AI assistants (Claude) were used for code assistance, critical feedback on proofs and experimental design, and editing of the manuscript text. All experiments were run, and all claims verified, by the authors.
+
+Acknowledgments:
+The authors thank the Allen ISD STEM program for resources and support.
+

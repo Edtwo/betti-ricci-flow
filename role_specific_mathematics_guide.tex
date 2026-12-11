@@ -1,0 +1,232 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{bm}
+
+\tcbuselibrary{theorems,skins,breakable}
+
+% Colors
+\definecolor{primaryblue}{RGB}{24, 76, 120}
+\definecolor{accentteal}{RGB}{18, 130, 138}
+\definecolor{darkgray}{RGB}{45, 55, 72}
+\definecolor{lightbg}{RGB}{247, 250, 252}
+\definecolor{boxborder}{RGB}{203, 213, 225}
+\definecolor{warnbg}{RGB}{254, 243, 199}
+\definecolor{warnborder}{RGB}{217, 119, 6}
+\definecolor{defbg}{RGB}{239, 246, 255}
+\definecolor{defborder}{RGB}{59, 130, 246}
+\definecolor{thmbg}{RGB}{240, 253, 244}
+\definecolor{thmborder}{RGB}{34, 197, 94}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=accentteal,
+    urlcolor=primaryblue
+}
+
+% Page styling
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Role-Specific Mathematical Guides}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+% Theorem environments with tcolorbox
+\newtcbtheorem[number within=section]{mydef}{Definition}{
+    enhanced,
+    colback=defbg,
+    colframe=defborder,
+    fonttitle=\bfseries\color{primaryblue},
+    coltitle=primaryblue,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=defborder, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{def}
+
+\newtcolorbox{conceptbox}[1]{
+    enhanced,
+    colback=lightbg,
+    colframe=primaryblue,
+    title={\textbf{#1}},
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    arc=4pt,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    breakable
+}
+
+\newtcolorbox{intuitionbox}[1]{
+    enhanced,
+    colback=warnbg,
+    colframe=warnborder,
+    title={\textbf{Intuition \& Example: #1}},
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    arc=4pt,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    breakable
+}
+
+\title{\Huge\bfseries\color{primaryblue} Role-Specific Mathematics Guide\\[0.5em]
+\Large\color{accentteal} Practical Math with Worked Examples for the Authors of\\
+\textit{Betti-Preserving Cellular Forman-Ricci Flow (BP-CFRF)}}
+\date{September 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This guide breaks down the core mathematical concepts into specialized modules tailored for the four distinct roles on the team: the Experimental Lead, the Math/Algorithm Reviewer, the Visualization Lead, and the Literature/Review Lead. Each section provides practical definitions followed by concrete, worked examples to bridge the gap between abstract topology and functional code.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% -----------------------------------------------------------
+% 1. EXPERIMENTAL LEAD
+% -----------------------------------------------------------
+\section{Mathematics for the Experimental Lead (Ethan)}
+
+As the Experimental Lead, your primary focus is on measuring network performance, loss functions, metrics, and tuning hyperparameters. 
+
+\begin{mydef}{Cross-Entropy Loss (Node Classification)}{loss}
+In node classification tasks, the model outputs a probability distribution vector $\hat{\bm{y}}_v$ for each vertex $v$, and the true label is a one-hot vector $\bm{y}_v$. The cross-entropy loss over the training set $V_{\text{train}}$ is:
+\begin{equation}
+    \mathcal{L} = -\frac{1}{|V_{\text{train}}|} \sum_{v \in V_{\text{train}}} \sum_{c=1}^{C} y_{v,c} \log(\hat{y}_{v,c})
+\end{equation}
+where $C$ is the number of classes.
+\end{mydef}
+
+\begin{conceptbox}{Accuracy \& Over-squashing Metrics}
+To measure if we mitigated over-squashing, we evaluate model accuracy on nodes that are far away from training nodes. We often look at the \textbf{Test Accuracy}, but more specifically, the \textbf{Long-Range Dependency Accuracy}.
+\end{conceptbox}
+
+\begin{intuitionbox}{Worked Example: Cross-Entropy Loss}
+Suppose we have a simple graph where nodes are either "Blue" (Class 1) or "Red" (Class 2). $C=2$.
+For a node $v$, its true label is Red: so $\bm{y}_v = [0, 1]$.
+Our GNN predicts: $\hat{\bm{y}}_v = [0.1, 0.9]$.
+
+The loss for this single node is:
+$$ \mathcal{L}_v = -( 0 \cdot \log(0.1) + 1 \cdot \log(0.9) ) = -\log(0.9) \approx 0.105 $$
+If the model was worse and predicted $[0.8, 0.2]$, the loss would be $-\log(0.2) \approx 1.609$.
+\textbf{Goal:} Minimize this value by tweaking the learning rate or number of layers in \texttt{test\_suite.py}.
+\end{intuitionbox}
+
+
+% -----------------------------------------------------------
+% 2. MATH/ALGORITHM REVIEWER
+% -----------------------------------------------------------
+\section{Mathematics for the Math/Algorithm Reviewer (Johnathan)}
+
+As the Algorithm Reviewer, you must ensure the code matches the discrete differential geometry equations, particularly the \textbf{Forman-Ricci Curvature} and \textbf{Cellular Boundary Operators}.
+
+\begin{mydef}{Forman-Ricci Curvature on Edges}{frc}
+For an edge $e = (u,v)$ in a cell complex, the Forman-Ricci curvature $\mathrm{Ric}(e)$ depends on its parallel neighbors (edges sharing nodes) and upper-adjacent cells (like 2-dimensional faces/triangles).
+\begin{equation}
+    \mathrm{Ric}(e) = \omega(e) \left( \frac{\omega(u)}{\omega(e)} + \frac{\omega(v)}{\omega(e)} - \sum_{e \sim e'} |\text{parallel neighbors}| + \dots \right)
+\end{equation}
+\end{mydef}
+
+\begin{conceptbox}{Boundary Operators ($B_1$, $B_2$)}
+\begin{itemize}[leftmargin=1.5em]
+    \item $B_1 \in \mathbb{R}^{|V| \times |E|}$: Maps edges to nodes.
+    \item $B_2 \in \mathbb{R}^{|E| \times |F|}$: Maps 2-cells (faces) to edges.
+\end{itemize}
+The fundamental property of topology is $B_1 B_2 = 0$ (the boundary of a boundary is zero).
+\end{conceptbox}
+
+\begin{intuitionbox}{Worked Example: The Boundary Matrix $B_1$}
+Imagine a triangle graph with nodes $\{1, 2, 3\}$ and directed edges $e_1=(1,2)$, $e_2=(2,3)$, $e_3=(1,3)$.
+The boundary matrix $B_1$ has rows for nodes and columns for edges. The entry is $-1$ for the source node and $+1$ for the target node.
+$$
+B_1 = 
+\begin{pmatrix}
+-1 &  0 & -1 \\
+ 1 & -1 &  0 \\
+ 0 &  1 &  1 
+\end{pmatrix}
+$$
+\textbf{Verification Task:} In \texttt{cell\_complex.py}, check that the boundary matrices strictly contain $\{-1, 0, 1\}$ and that computing \texttt{B1 @ B2} in numpy results in a matrix of all zeros!
+\end{intuitionbox}
+
+
+% -----------------------------------------------------------
+% 3. VISUALIZATION & UI/UX LEAD
+% -----------------------------------------------------------
+\section{Mathematics for the Visualization \& UI/UX Lead (Lucas)}
+
+For generating plots, your math relies on coordinate geometry, network layout algorithms (like Spring Layout), and color mapping based on curvature values.
+
+\begin{mydef}{Spring Layout (Force-Directed Graph Drawing)}{spring}
+To plot a graph beautifully in 2D, we treat nodes as repelling magnets and edges as springs. We minimize the energy function:
+\begin{equation}
+    E = \sum_{u \neq v} \frac{k^2}{\| \bm{p}_u - \bm{p}_v \|} + \sum_{(u,v) \in E} \frac{\| \bm{p}_u - \bm{p}_v \|^2}{k}
+\end{equation}
+where $\bm{p}_u \in \mathbb{R}^2$ is the coordinate of node $u$, and $k$ is an optimal distance constant.
+\end{mydef}
+
+\begin{conceptbox}{Color Mapping (Interpolation)}
+When coloring edges by their Ricci curvature, you must map a value $c \in [c_{\min}, c_{\max}]$ to an RGB color.
+This uses linear interpolation:
+$ t = \frac{c - c_{\min}}{c_{\max} - c_{\min}} $
+\end{conceptbox}
+
+\begin{intuitionbox}{Worked Example: Color Mapping for Edges}
+Suppose the lowest curvature in the graph is $-5$ (very negative, causes over-squashing), and the highest is $+3$.
+We want to map curvature to a colormap from Red (negative) to Blue (positive).
+If an edge has curvature $-1$:
+$$ t = \frac{-1 - (-5)}{3 - (-5)} = \frac{4}{8} = 0.5 $$
+Since $t=0.5$, this edge will be colored exactly halfway between Red and Blue (which is Purple).
+\textbf{Coding task:} Use `matplotlib`'s `coolwarm` colormap, but ensure you mathematically normalize the values using this formula so the colors distribute properly on the poster!
+\end{intuitionbox}
+
+
+% -----------------------------------------------------------
+% 4. LITERATURE, REVIEW, & LOGISTICS LEAD
+% -----------------------------------------------------------
+\section{Mathematics for the Literature \& Logistics Lead (Chenghao)}
+
+When reading other papers to write the "Related Works" section, you will encounter diverse mathematical notation. Your job is to translate their notation into our paper's standard terminology.
+
+\begin{mydef}{Betti Numbers ($\beta_k$)}{betti}
+The $k$-th Betti number $\beta_k$ counts the number of $k$-dimensional holes in a topological space.
+\begin{itemize}[leftmargin=1.5em]
+    \item $\beta_0$: Number of connected components (islands of nodes).
+    \item $\beta_1$: Number of 1-dimensional holes (cycles or loops).
+    \item $\beta_2$: Number of 2-dimensional voids (empty spaces inside a shell).
+\end{itemize}
+Our paper focuses on "Betti-Preserving" flow, meaning $\beta_0, \beta_1,$ and $\beta_2$ do not change during our graph surgery.
+\end{mydef}
+
+\begin{conceptbox}{Statistical Significance (p-values)}
+When reporting results, you must ensure our tables are statistically significant compared to baselines (like GCN or GAT).
+A $p$-value $< 0.05$ indicates that the probability our model's improvement occurred by chance is less than 5\%.
+\end{conceptbox}
+
+\begin{intuitionbox}{Worked Example: Calculating Betti Numbers}
+Consider a square drawn on a piece of paper, made of 4 nodes and 4 edges, forming a single loop.
+\begin{itemize}
+    \item How many connected pieces? Just 1. So $\beta_0 = 1$.
+    \item How many loops? Exactly 1 square loop. So $\beta_1 = 1$.
+    \item How many voids (like inside a hollow sphere)? None. So $\beta_2 = 0$.
+\end{itemize}
+If our Ricci-flow algorithm decides to add an edge diagonally across the square, we have created two triangles! But if those triangles are not filled in with 2-cells (faces), we now have 2 loops. $\beta_1$ would become 2! 
+\textbf{Your Task:} In the paper, explain that our \textit{Betti-Preserving} algorithm ensures that if we add that diagonal edge, we also formally add a 2-cell (a "face" filling the triangle) to keep the topology (the Betti numbers) identical to the original graph.
+\end{intuitionbox}
+
+
+\end{document}

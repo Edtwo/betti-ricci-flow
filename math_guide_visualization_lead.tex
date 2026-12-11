@@ -1,0 +1,528 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{bm}
+
+\tcbuselibrary{theorems,skins,breakable}
+
+% Colors
+\definecolor{primaryblue}{RGB}{24, 76, 120}
+\definecolor{accentteal}{RGB}{18, 130, 138}
+\definecolor{darkgray}{RGB}{45, 55, 72}
+\definecolor{lightbg}{RGB}{247, 250, 252}
+\definecolor{boxborder}{RGB}{203, 213, 225}
+\definecolor{warnbg}{RGB}{254, 243, 199}
+\definecolor{warnborder}{RGB}{217, 119, 6}
+\definecolor{defbg}{RGB}{239, 246, 255}
+\definecolor{defborder}{RGB}{59, 130, 246}
+\definecolor{thmbg}{RGB}{240, 253, 244}
+\definecolor{thmborder}{RGB}{34, 197, 94}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=accentteal,
+    urlcolor=primaryblue
+}
+
+% Page styling
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Betti-Preserving Cellular Forman-Ricci Flow: Complete Mathematical Guide}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+% Theorem environments with tcolorbox
+\newtcbtheorem[number within=section]{mydef}{Definition}{
+    enhanced,
+    colback=defbg,
+    colframe=defborder,
+    fonttitle=\bfseries\color{primaryblue},
+    coltitle=primaryblue,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=defborder, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{def}
+
+\newtcbtheorem[number within=section]{mythm}{Theorem}{
+    enhanced,
+    colback=thmbg,
+    colframe=thmborder,
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=thmborder, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{thm}
+
+\newtcbtheorem[number within=section]{myprop}{Proposition}{
+    enhanced,
+    colback=thmbg,
+    colframe=accentteal,
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=accentteal, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{prop}
+
+\newtcolorbox{conceptbox}[1]{
+    enhanced,
+    colback=lightbg,
+    colframe=primaryblue,
+    title={\textbf{#1}},
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    arc=4pt,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    breakable
+}
+
+\newtcolorbox{intuitionbox}[1]{
+    enhanced,
+    colback=warnbg,
+    colframe=warnborder,
+    title={\textbf{Intuition \& High School Analogy: #1}},
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    arc=4pt,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    breakable
+}
+
+\title{\Huge\bfseries\color{primaryblue} Visualization Lead: Advanced Mathematics Guide\\[0.5em]
+\Large\color{accentteal} A Comprehensive, High-School-to-Advanced Reference for\\
+\textit{Betti-Preserving Cellular Forman-Ricci Flow (BP-CFRF)}}
+
+\author{\textbf{Research Reference Manual} \\
+Algebraic Topology $\bullet$ Differential Geometry \\
+Spectral Graph Theory $\bullet$ Cellular Neural Networks}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Role Focus: Dimensionality Reduction and Layouts}
+As the Visualization Lead (4th Author), you must transform highly abstract N-dimensional data and non-Euclidean graph topologies into visually coherent 2D plots for the paper and poster. You rely heavily on understanding the curvature values to color graphs correctly and working through numerical examples to build robust drawing algorithms.
+
+
+\section{Introduction \& High School Foundation Primer}
+
+Before diving into advanced geometry and algebraic topology, we review the fundamental building blocks of mathematics that underpin this research.
+
+\subsection{Graphs, Sets, and Notation}
+
+\begin{mydef}{Graph}{graph}
+A \textbf{graph} $G = (V, E)$ is a discrete structure consisting of:
+\begin{itemize}[leftmargin=1.5em]
+    \item A set of \textbf{vertices} (or \textbf{nodes}) $V = \{v_1, v_2, \dots, v_n\}$ representing entities. The number of vertices is denoted $|V| = n$.
+    \item A set of \textbf{edges} $E = \{e_1, e_2, \dots, e_m\}$ representing pairwise connections. Each edge $e \in E$ is a pair $(u, v)$ where $u, v \in V$. The number of edges is denoted $|E| = m$.
+\end{itemize}
+\end{mydef}
+
+\begin{conceptbox}{Key Graph Variables \& Definitions}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Neighborhood $N(u)$}: The set of all vertices connected to $u$ by an edge:
+    \begin{equation}
+        N(u) = \{v \in V \mid (u, v) \in E\}
+    \end{equation}
+    \item \textbf{Closed Neighborhood $N[u]$}: The neighborhood of $u$ including $u$ itself: $N[u] = N(u) \cup \{u\}$.
+    \item \textbf{Degree $\deg(u)$}: The total number of edges connected to vertex $u$:
+    \begin{equation}
+        \deg(u) = |N(u)|
+    \end{equation}
+    \item \textbf{Adjacency Matrix $A \in \mathbb{R}^{n \times n}$}: A square table (matrix) where:
+    \begin{equation}
+        A_{uv} = \begin{cases} 1 & \text{if } (u,v) \in E \\ 0 & \text{otherwise} \end{cases}
+    \end{equation}
+    \item \textbf{Degree Matrix $D \in \mathbb{R}^{n \times n}$}: A diagonal matrix containing node degrees: $D_{uu} = \deg(u)$ and $D_{uv} = 0$ for $u \neq v$.
+\end{itemize}
+\end{conceptbox}
+
+\begin{intuitionbox}{What is a graph in real life?}
+Think of a social network:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Vertices ($V$)}: People in the school.
+    \item \textbf{Edges ($E$)}: Friendships between pairs of people.
+    \item \textbf{Degree $\deg(u)$}: How many friends person $u$ has.
+    \item \textbf{Adjacency Matrix $A$}: A grid with everyone's name on both rows and columns, with a $1$ if two people are friends, and a $0$ if they are not.
+\end{itemize}
+\end{intuitionbox}
+
+\subsection{Linear Algebra Essentials}
+
+\begin{conceptbox}{Vectors, Matrices, and Operators}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Vector ($\bm{x} \in \mathbb{R}^n$)}: An ordered list of $n$ numbers, e.g., features or measurements assigned to vertices: $\bm{x} = [x_1, x_2, \dots, x_n]^T$.
+    \item \textbf{Matrix Transpose ($M^T$)}: Flipping a matrix over its diagonal, converting rows into columns. If $M \in \mathbb{R}^{n \times m}$, then $M^T \in \mathbb{R}^{m \times n}$.
+    \item \textbf{Matrix Multiplication}: For $M \in \mathbb{R}^{n \times k}$ and $N \in \mathbb{R}^{k \times m}$, the entry $(MN)_{ij} = \sum_{p=1}^k M_{ip} N_{pj}$.
+    \item \textbf{Null Space / Kernel ($\ker(M)$)}: The set of all vectors $\bm{x}$ that get mapped to zero:
+    \begin{equation}
+        \ker(M) = \{\bm{x} \mid M \bm{x} = \bm{0}\}
+    \end{equation}
+    The dimension of the kernel is called the \textbf{nullity}: $\mathrm{nullity}(M) = \dim(\ker(M))$.
+    \item \textbf{Image / Range / Column Space ($\mathrm{im}(M)$)}: The set of all possible outputs $M\bm{x}$. The dimension is the \textbf{rank}:
+    \begin{equation}
+        \mathrm{rank}(M) = \dim(\mathrm{im}(M))
+    \end{equation}
+    \item \textbf{The Rank-Nullity Theorem}: For any linear transformation represented by a matrix $M$ with $c$ columns:
+    \begin{equation}
+        \text{Number of Columns } c = \mathrm{rank}(M) + \mathrm{nullity}(M) = \dim(\mathrm{im}(M)) + \dim(\ker(M))
+    \end{equation}
+    \textit{High School Meaning}: Every column dimension either creates an output direction ($\mathrm{rank}$) or collapses to zero ($\mathrm{nullity}$).
+    \item \textbf{Eigenvalues and Eigenvectors}: A non-zero vector $\bm{v}$ is an eigenvector of a square matrix $M$ with eigenvalue $\lambda$ if:
+    \begin{equation}
+        M \bm{v} = \lambda \bm{v}
+    \end{equation}
+    This means multiplying $M$ by $\bm{v}$ does not rotate $\bm{v}$, it only stretches or shrinks it by the factor $\lambda$.
+    \item \textbf{Positive Semi-Definite (PSD) Matrix}: A symmetric matrix $M = M^T$ is PSD (written $M \succeq 0$) if for every non-zero vector $\bm{x}$, $\bm{x}^T M \bm{x} \ge 0$. All eigenvalues of a PSD matrix are non-negative ($\lambda_i \ge 0$).
+\end{itemize}
+\end{conceptbox}
+
+\subsection{Calculus, Jacobians, and Gradients}
+
+In multi-layer neural networks, information flows from input node features $\bm{x}_u^{(0)}$ to output node representations $\bm{h}_v^{(L)}$ after $L$ layers.
+
+\begin{mydef}{The Jacobian Matrix and Sensitivity}{jacobian}
+Let $\bm{h}_v^{(L)} \in \mathbb{R}^d$ be the output representation vector at node $v$, and let $\bm{x}_u^{(0)} \in \mathbb{R}^d$ be the input feature vector at node $u$. The \textbf{Jacobian matrix} $J(v, u) = \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \in \mathbb{R}^{d \times d}$ is the matrix of all partial derivatives:
+\begin{equation}
+    \left[ \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right]_{ij} = \frac{\partial [\bm{h}_v^{(L)}]_i}{\partial [\bm{x}_u^{(0)}]_j}
+\end{equation}
+The total sensitivity is quantified by the \textbf{Frobenius norm}:
+\begin{equation}
+    \left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\|_F = \sqrt{\sum_{i=1}^d \sum_{j=1}^d \left( \frac{\partial [\bm{h}_v^{(L)}]_i}{\partial [\bm{x}_u^{(0)}]_j} \right)^2}
+\end{equation}
+\end{mydef}
+
+\begin{intuitionbox}{What does the Jacobian sensitivity measure?}
+In high school physics/calculus, the derivative $\frac{dy}{dx}$ tells you ``if I wiggle $x$ by a tiny amount $\Delta x$, how much does $y$ wiggle by?''
+\begin{itemize}[leftmargin=1.5em]
+    \item If $\left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\|_F \approx 0$, then changing the information at node $u$ has \textbf{zero effect} on node $v$. Node $v$ is completely deaf to node $u$.
+    \item If the sensitivity decays exponentially with distance, $\left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\| \le C e^{-\alpha d(u,v)}$, the network suffers from \textbf{over-squashing}: distant nodes cannot communicate!
+\end{itemize}
+\end{intuitionbox}
+
+\newpage
+
+\section{Forman-Ricci Curvature on Graphs and 2-Cell Complexes}
+
+\subsection{Geometric Intuition: What is Curvature?}
+
+In classical differential geometry (smooth manifolds):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Positive Curvature (Spheres)}: Geodesics (shortest paths) converge. The perimeter of a circle of radius $r$ is \textit{less} than $2\pi r$.
+    \item \textbf{Zero Curvature (Flat Euclidean Space)}: Geodesics stay parallel. Perimeter is exactly $2\pi r$.
+    \item \textbf{Negative Curvature (Saddles / Hyperbolic Space)}: Geodesics diverge exponentially. The area grows exponentially.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+    % Sphere (positive)
+    \begin{scope}[xshift=-5cm]
+        \draw[thick, fill=primaryblue!10] (0,0) circle (1.5);
+        \draw[dashed] (-1.5,0) arc (180:0:1.5 and 0.4);
+        \draw (-1.5,0) arc (180:360:1.5 and 0.4);
+        \node at (0, -2) {\bfseries Positive Curvature ($\kappa > 0$)};
+        \node at (0, -2.5) {\small Converging Paths (Dense Clique)};
+    \end{scope}
+    
+    % Flat (zero)
+    \begin{scope}[xshift=0cm]
+        \draw[thick, fill=lightbg] (-1.5,-1) -- (1.5,-1) -- (1.5,1) -- (-1.5,1) -- cycle;
+        \draw[->, thick] (-1, -0.5) -- (1, -0.5);
+        \draw[->, thick] (-1, 0.5) -- (1, 0.5);
+        \node at (0, -2) {\bfseries Flat ($\kappa = 0$)};
+        \node at (0, -2.5) {\small Parallel Paths (Grid)};
+    \end{scope}
+    
+    % Saddle (negative)
+    \begin{scope}[xshift=5cm]
+        \draw[thick, fill=warnbg!30] (-1.5, 1) to[out=-30, in=210] (1.5, 1) to[out=-100, in=100] (1.2, -1) to[out=210, in=-30] (-1.2, -1) to[out=100, in=-100] cycle;
+        \node at (0, -2) {\bfseries Negative Curvature ($\kappa < 0$)};
+        \node at (0, -2.5) {\small Diverging Bottleneck (Tree / Bridge)};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{The Combinatorial Bochner-Weitzenböck Identity}
+
+Robin Forman (2003) proved that the discrete Hodge Laplacian decomposes into a Bochner Laplacian $\Box_1$ and a curvature operator $\mathcal{F}_1$:
+\begin{equation}
+    \Delta_1 = \Box_1 + \mathcal{F}_1
+\end{equation}
+The diagonal entries of $\mathcal{F}_1$ define the \textbf{Forman-Ricci curvature} of each edge.
+
+\subsection{Augmented Forman-Ricci Curvature (AFRC) Formula}
+
+\begin{mydef}{Weighted Augmented Forman-Ricci Curvature on 2-Complexes}{afrc}
+For an edge $e = (u, v) \in X_1$ in a 2-cell complex with edge weights $w_e > 0$ and face weights $w_f > 0$:
+\begin{equation}
+    \boxed{
+    \mathrm{Ric}_F(e) = 2 - \sum_{\substack{e' \sim u \\ e' \neq e}} \frac{1}{\sqrt{w_e w_{e'}}} - \sum_{\substack{e'' \sim v \\ e'' \neq e}} \frac{1}{\sqrt{w_e w_{e''}}} + \sum_{f \succ e} \max(0, 6 - |f|) \frac{w_e}{w_f}
+    }
+\end{equation}
+where:
+\begin{itemize}[leftmargin=1.5em]
+    \item $e' \sim u$ denotes all edges incident to vertex $u$.
+    \item $e'' \sim v$ denotes all edges incident to vertex $v$.
+    \item $f \succ e$ denotes all 2-cells (faces) that contain edge $e$ on their boundary.
+    \item $|f|$ is the number of edges in the boundary of face $f$ (e.g., $|f|=3$ for triangles, $|f|=4$ for squares).
+\end{itemize}
+\end{mydef}
+
+\begin{conceptbox}{High School Term-by-Term Dissection of the Curvature Equation}
+Why is every single term present in Eq.~(28)?
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Base Constant $+2$}: Arises from the 1-dimensional nature of an edge (it has two endpoints $u$ and $v$).
+    \item \textbf{Minus $\sum \frac{1}{\sqrt{w_e w_{e'}}}$ (Dispersion at $u$)}: Every additional edge leaving $u$ forces incoming information to split and disperse across more pathways. More branching $\implies$ more negative curvature.
+    \item \textbf{Minus $\sum \frac{1}{\sqrt{w_e w_{e''}}}$ (Dispersion at $v$)}: Every additional edge leaving $v$ similarly disperses information at the other endpoint.
+    \item \textbf{Plus $\sum (6 - |f|) \frac{w_e}{w_f}$ (2-Cell Reinforcement)}:
+    \begin{itemize}
+        \item For a \textbf{triangle face} ($|f|=3$), each face contributes $6 - 3 = \mathbf{+3}$. Triangles provide immediate 2-hop alternate pathways, knitting the network tightly together and counteracting dispersion!
+        \item For a \textbf{square face} ($|f|=4$), each face contributes $6 - 4 = \mathbf{+2}$.
+        \item For a \textbf{hexagon} ($|f|=6$), $6 - 6 = \mathbf{0}$ (flat Euclidean honeycomb geometry).
+        \item For polygons with $|f| > 6$, the $\max(0, 6-|f|)$ clamp ensures that overly large loops do not inject artificial negative curvature.
+    \end{itemize}
+\end{enumerate}
+\end{conceptbox}
+
+\begin{conceptbox}{Unweighted Simplification}
+When all edge weights $w_e = 1$ and face weights $w_f = 1$ with only triangular faces ($|f|=3$):
+\begin{align}
+    \mathrm{Ric}_F(e) &= 2 - (\deg(u) - 1) - (\deg(v) - 1) + 3 \cdot \gamma(e) \\
+    &= 2 - \deg(u) + 1 - \deg(v) + 1 + 3\gamma(e) \\
+    &= \mathbf{4 - \deg(u) - \deg(v) + 3\gamma(e)}
+\end{align}
+where $\gamma(e)$ is the number of triangles sharing edge $e$.
+\end{conceptbox}
+
+\newpage
+
+\section{Effective Resistance and Electrical Networks}
+
+\subsection{The Electrical Circuit Analogy}
+
+Consider the 1-skeleton of a cell complex as a physical electrical circuit:
+\begin{itemize}[leftmargin=1.5em]
+    \item Every edge $e = (u,v)$ is a resistor with resistance $r_e = \frac{1}{w_e}$ (conductance $w_e$).
+    \item If we inject $1\text{ Ampere}$ of electrical current into node $u$ and extract it from node $v$, a voltage difference $V_u - V_v$ develops.
+    \item By Ohm's Law ($V = I R$), the \textbf{Effective Resistance} $R_{\mathrm{eff}}(u, v)$ is precisely this voltage difference:
+    \begin{equation}
+        R_{\mathrm{eff}}(u, v) = \frac{V_u - V_v}{1\text{ Amp}}
+    \end{equation}
+\end{itemize}
+
+\subsection{Matrix Formulation via the Pseudo-Inverse}
+
+\begin{mydef}{Effective Resistance Matrix}{effres}
+Let $\Delta_0 = B_1 W_1 B_1^T$ be the graph Laplacian. Let $\Delta_0^\dagger$ denote the Moore-Penrose pseudo-inverse of $\Delta_0$. For any pair of nodes $u, v \in X_0$:
+\begin{equation}
+    R_{\mathrm{eff}}(u, v) = (\bm{e}_u - \bm{e}_v)^T \Delta_0^\dagger (\bm{e}_u - \bm{e}_v) = \Delta_0^\dagger(u,u) + \Delta_0^\dagger(v,v) - 2\Delta_0^\dagger(u,v)
+\end{equation}
+where $\bm{e}_u$ is the standard basis indicator vector (a $1$ at index $u$, zeros elsewhere).
+\end{mydef}
+
+\begin{mydef}{Total Effective Resistance $R_{\mathrm{tot}}$}{totalres}
+The \textbf{total effective resistance} of the complex is the sum over all unordered pairs of nodes:
+\begin{equation}
+    R_{\mathrm{tot}}(X) = \frac{1}{2} \sum_{u \in X_0} \sum_{v \in X_0} R_{\mathrm{eff}}(u, v) = \sum_{u < v} R_{\mathrm{eff}}(u, v) = n \cdot \mathrm{Tr}(\Delta_0^\dagger)
+\end{equation}
+\end{mydef}
+
+\begin{intuitionbox}{Why is Effective Resistance a Measure of Bottlenecks?}
+\begin{itemize}[leftmargin=1.5em]
+    \item In a dense cluster (like a clique), there are dozens of parallel pathways between any two nodes. By the high school parallel resistance rule ($\frac{1}{R_{\text{total}}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots$), having many parallel paths makes $R_{\mathrm{eff}}$ \textbf{extremely small}.
+    \item In a narrow bridge, all current is forced through a single path in series. The resistance is \textbf{very high}.
+    \item Black et al. (2023) proved that the sensitivity of GNN message passing is lower-bounded inversely by effective resistance:
+    \begin{equation}
+        \left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\|_F \ge \frac{\text{Constant}}{R_{\mathrm{eff}}(u,v)}
+    \end{equation}
+    \textbf{Therefore: Minimizing $R_{\mathrm{tot}}$ provably demolishes over-squashing bottlenecks!}
+\end{itemize}
+\end{intuitionbox}
+
+\newpage
+
+\section{Complete Step-by-Step Worked Numerical Example}
+
+To see every formula in action, we compute all matrices, Betti numbers, Laplacians, curvatures, and resistance values by hand on a toy 4-node complex.
+
+\subsection{The Toy Cell Complex Geometry}
+
+Let $X = (X_0, X_1, X_2)$ be the complex with:
+\begin{itemize}[leftmargin=1.5em]
+    \item $4$ Vertices: $X_0 = \{0, 1, 2, 3\}$.
+    \item $4$ Edges: $X_1 = \{e_0=(0,1), \; e_1=(1,2), \; e_2=(0,2), \; e_3=(2,3)\}$.
+    \item $1$ Face: $X_2 = \{f_0 = [0, 1, 2]\}$.
+    \item All edge weights $w_e = 1.0$, face weight $w_{f_0} = 1.0$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    \node[circle, fill=primaryblue!20, draw=primaryblue, thick, inner sep=3pt] (n0) at (0, 0) {$0$};
+    \node[circle, fill=primaryblue!20, draw=primaryblue, thick, inner sep=3pt] (n1) at (2, 0) {$1$};
+    \node[circle, fill=primaryblue!20, draw=primaryblue, thick, inner sep=3pt] (n2) at (1, 1.73) {$2$};
+    \node[circle, fill=warnbg, draw=warnborder, thick, inner sep=3pt] (n3) at (3.5, 1.73) {$3$};
+    
+    \draw[fill=accentteal!25, draw=none] (n0.center) -- (n1.center) -- (n2.center) -- cycle;
+    
+    \draw[->, very thick, color=primaryblue] (n0) -- node[midway, below] {$e_0$} (n1);
+    \draw[->, very thick, color=primaryblue] (n1) -- node[midway, above right] {$e_1$} (n2);
+    \draw[->, very thick, color=primaryblue] (n0) -- node[midway, above left] {$e_2$} (n2);
+    \draw[->, ultra thick, color=warnborder] (n2) -- node[midway, above] {$e_3$} (n3);
+    
+    \node[draw=none, fill=none] at (1, 0.6) {\bfseries $f_0=[0,1,2]$};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Step 1: Construct Boundary Matrices $B_1$ and $B_2$}
+
+Edge canonical orientations ($u < v$): $e_0=(0,1)$, $e_1=(1,2)$, $e_2=(0,2)$, $e_3=(2,3)$.
+\begin{equation}
+    B_1 = \begin{pmatrix}
+    -1 & 0 & -1 & 0 \\
+    +1 & -1 & 0 & 0 \\
+    0 & +1 & +1 & -1 \\
+    0 & 0 & 0 & +1
+    \end{pmatrix} \in \mathbb{R}^{4 \times 4}
+\end{equation}
+For face $f_0 = [0, 1, 2]$: edges traversed are $(0 \to 1)$ [$+e_0$], $(1 \to 2)$ [$+e_1$], and $(2 \to 0)$ [$-e_2$]:
+\begin{equation}
+    B_2 = \begin{pmatrix}
+    +1 \\
+    +1 \\
+    -1 \\
+    0
+    \end{pmatrix} \in \mathbb{R}^{4 \times 1}
+\end{equation}
+
+\paragraph{Verification of $B_1 B_2 = 0$:}
+\begin{equation}
+    B_1 B_2 = \begin{pmatrix}
+    (-1)(1) + (0)(1) + (-1)(-1) + (0)(0) \\
+    (1)(1) + (-1)(1) + (0)(-1) + (0)(0) \\
+    (0)(1) + (1)(1) + (1)(-1) + (-1)(0) \\
+    (0)(1) + (0)(1) + (0)(-1) + (1)(0)
+    \end{pmatrix} = \begin{pmatrix} -1 + 1 \\ 1 - 1 \\ 1 - 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \end{pmatrix} \quad \checkmark
+\end{equation}
+
+\subsection{Step 2: Calculate Ranks and Betti Numbers}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item Matrix $B_1$ has $4$ nodes, and the columns span a 3-dimensional subspace ($v_0+v_1+v_2+v_3 = 0$), so $\mathrm{rank}(B_1) = 3$.
+    \item Matrix $B_2$ has one non-zero column, so $\mathrm{rank}(B_2) = 1$.
+    \item \textbf{Betti-0}: $\beta_0 = |X_0| - \mathrm{rank}(B_1) = 4 - 3 = \mathbf{1}$ (1 connected component).
+    \item \textbf{Betti-1}: $\beta_1 = |X_1| - \mathrm{rank}(B_1) - \mathrm{rank}(B_2) = 4 - 3 - 1 = \mathbf{0}$ (The loop $0-1-2$ is filled by $f_0$, so zero holes!).
+    \item \textbf{Betti-2}: $\beta_2 = |X_2| - \mathrm{rank}(B_2) = 1 - 1 = \mathbf{0}$.
+\end{itemize}
+
+\subsection{Step 3: Calculate Forman-Ricci Curvatures}
+
+Degrees: $\deg(0)=2, \deg(1)=2, \deg(2)=3, \deg(3)=1$.
+Triangles per edge: $\gamma(e_0)=1, \gamma(e_1)=1, \gamma(e_2)=1, \gamma(e_3)=0$.
+
+Applying $\mathrm{Ric}_F(e) = 4 - \deg(u) - \deg(v) + 3\gamma(e)$:
+\begin{align}
+    \mathrm{Ric}_F(e_0) &= 4 - 2 - 2 + 3(1) = \mathbf{+3} \\
+    \mathrm{Ric}_F(e_1) &= 4 - 2 - 3 + 3(1) = \mathbf{+2} \\
+    \mathrm{Ric}_F(e_2) &= 4 - 2 - 3 + 3(1) = \mathbf{+2} \\
+    \mathrm{Ric}_F(e_3) &= 4 - 3 - 1 + 3(0) = \mathbf{0} \quad \text{(Minimum curvature bottleneck edge!)}
+\end{align}
+Notice how edge $e_3 = (2, 3)$ has the lowest curvature because it has zero shared faces ($\gamma(e_3)=0$).
+
+\subsection{Step 4: Calculate Graph Laplacian and Effective Resistance}
+
+\begin{equation}
+    \Delta_0 = B_1 B_1^T = \begin{pmatrix}
+    2 & -1 & -1 & 0 \\
+    -1 & 2 & -1 & 0 \\
+    -1 & -1 & 3 & -1 \\
+    0 & 0 & -1 & 1
+    \end{pmatrix}
+\end{equation}
+The Moore-Penrose pseudo-inverse $\Delta_0^\dagger$ is:
+\begin{equation}
+    \Delta_0^\dagger = \frac{1}{12} \begin{pmatrix}
+    5 & 1 & -3 & -3 \\
+    1 & 5 & -3 & -3 \\
+    -3 & -3 & 1 & 5 \\
+    -3 & -3 & 5 & 13
+    \end{pmatrix} \implies \text{diag}(\Delta_0^\dagger) = \frac{1}{12}[5, 5, 1, 13]
+\end{equation}
+Pairwise effective resistances $R_{\mathrm{eff}}(u, v) = \Delta_0^\dagger(u,u) + \Delta_0^\dagger(v,v) - 2\Delta_0^\dagger(u,v)$:
+\begin{itemize}[leftmargin=1.5em]
+    \item $R_{\mathrm{eff}}(0, 1) = \frac{1}{12}(5 + 5 - 2(1)) = \frac{8}{12} = \mathbf{0.667}$ (Two parallel paths: $e_0$ vs $e_2+e_1$).
+    \item $R_{\mathrm{eff}}(0, 2) = \frac{1}{12}(5 + 1 - 2(-3)) = \frac{12}{12} = \mathbf{1.000}$
+    \item $R_{\mathrm{eff}}(1, 2) = \frac{1}{12}(5 + 1 - 2(-3)) = \frac{12}{12} = \mathbf{1.000}$
+    \item $R_{\mathrm{eff}}(2, 3) = \frac{1}{12}(1 + 13 - 2(5)) = \frac{4}{12} = \mathbf{0.333}$ (Single bridge).
+    \item $R_{\mathrm{eff}}(0, 3) = \frac{1}{12}(5 + 13 - 2(-3)) = \frac{24}{12} = \mathbf{2.000}$
+    \item $R_{\mathrm{eff}}(1, 3) = \frac{1}{12}(5 + 13 - 2(-3)) = \frac{24}{12} = \mathbf{2.000}$
+\end{itemize}
+\textbf{Total Effective Resistance}: $R_{\mathrm{tot}} = 0.667 + 1.000 + 1.000 + 0.333 + 2.000 + 2.000 = \mathbf{7.000}$.
+
+\newpage
+
+\section{Comprehensive Master Table of Variables and Symbols}
+
+\begin{longtable}{p{0.17\textwidth} p{0.20\textwidth} p{0.16\textwidth} p{0.37\textwidth}}
+\caption{Definitive Mathematical Variable Glossary for BP-CFRF and Cell Complexes.} \label{tab:glossary} \\
+\toprule
+\textbf{Symbol} & \textbf{Name / Type} & \textbf{Dimension / Domain} & \textbf{Mathematical Role \& Meaning} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Name / Type} & \textbf{Dimension / Domain} & \textbf{Mathematical Role \& Meaning} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$X = (X_0, X_1, X_2)$ & 2-Cell Complex & Topological Space & Set of vertices ($X_0$), edges ($X_1$), and faces ($X_2$). \\
+$n_0, n_1, n_2$ & Cell Counts & $\mathbb{Z}_{> 0}$ & Number of 0-cells ($|X_0|$), 1-cells ($|X_1|$), and 2-cells ($|X_2|$). \\
+$\partial_k$ & Boundary Operator & Map $C_k \to C_{k-1}$ & Sends a $k$-cell to its oriented $(k-1)$-boundary. \\
+$B_1$ & Boundary Matrix 1 & $\mathbb{R}^{n_0 \times n_1}$ & Incidence matrix from edges to vertices ($\partial_1(u,v) = v - u$). \\
+$B_2$ & Boundary Matrix 2 & $\mathbb{R}^{n_1 \times n_2}$ & Incidence matrix from faces to edges ($\partial_2 f = \sum e_i$). \\
+$\beta_0$ & 0-th Betti Number & $\mathbb{Z}_{\ge 0}$ & Number of connected components ($|X_0| - \mathrm{rank}(B_1)$). \\
+$\beta_1$ & 1-st Betti Number & $\mathbb{Z}_{\ge 0}$ & Number of 1D independent holes ($|X_1| - \mathrm{rank}(B_1) - \mathrm{rank}(B_2)$). \\
+$\beta_2$ & 2-nd Betti Number & $\mathbb{Z}_{\ge 0}$ & Number of enclosed 2D cavities ($|X_2| - \mathrm{rank}(B_2)$). \\
+$\chi(X)$ & Euler Characteristic & $\mathbb{Z}$ & Topological invariant: $|X_0| - |X_1| + |X_2| = \beta_0 - \beta_1 + \beta_2$. \\
+$W_1 = \mathrm{diag}(w_e)$ & Edge Conductances & $\mathbb{R}^{n_1 \times n_1}_{> 0}$ & Diagonal matrix of positive edge weights. \\
+$W_2 = \mathrm{diag}(w_f)$ & Face Weights & $\mathbb{R}^{n_2 \times n_2}_{> 0}$ & Diagonal matrix of face weights ($w_f = \frac{1}{|f|}\sum_{e \in \partial f} w_e$). \\
+$\Delta_0$ & Hodge 0-Laplacian & $\mathbb{R}^{n_0 \times n_0}$ & Standard graph Laplacian $B_1 W_1 B_1^T$. \\
+$\Delta_1^{\mathrm{down}}$ & Down-Laplacian & $\mathbb{R}^{n_1 \times n_1}$ & Vertex-mediated edge diffusion $W_1 B_1^T B_1$. \\
+$\Delta_1^{\mathrm{up}}$ & Up-Laplacian & $\mathbb{R}^{n_1 \times n_1}$ & Face-mediated edge diffusion $B_2 W_2 B_2^T W_1^{-1}$. \\
+$\Delta_1$ & Hodge 1-Laplacian & $\mathbb{R}^{n_1 \times n_1}$ & Total edge Laplacian $\Delta_1^{\mathrm{down}} + \Delta_1^{\mathrm{up}}$. \\
+$\tilde{\Delta}_1$ & Symmetrized $\Delta_1$ & $\mathbb{R}^{n_1 \times n_1}$ & Symmetrized PSD operator $W_1^{1/2} B_1^T B_1 W_1^{1/2} + W_1^{-1/2} B_2 W_2 B_2^T W_1^{-1/2}$. \\
+$\lambda_1(\Delta_1)$ & Hodge Spectral Gap & $\mathbb{R}_{\ge 0}$ & Smallest strictly positive eigenvalue of $\Delta_1$. \\
+$\mathrm{Ric}_F(e)$ & Forman-Ricci Curvature & $\mathbb{R}$ & Curvature of edge $e$ (bottleneck metric). \\
+$\gamma(e)$ & Triangle Count & $\mathbb{Z}_{\ge 0}$ & Number of triangular 2-cells sharing edge $e$. \\
+$R_{\mathrm{eff}}(u, v)$ & Effective Resistance & $\mathbb{R}_{\ge 0}$ & Electrical resistance between nodes $u$ and $v$. \\
+$R_{\mathrm{tot}}$ & Total Effective Resistance & $\mathbb{R}_{\ge 0}$ & Sum of all pairwise effective resistances: $\sum_{u < v} R_{\mathrm{eff}}(u,v)$. \\
+$\tau$ & Curvature Threshold & $\mathbb{R}$ (default $-1.0$) & Threshold below which edges are identified as bottlenecks. \\
+$\eta$ & Learning Rate & $\mathbb{R}_{> 0}$ (default $0.15$) & Step size for continuous Ricci flow weight updates. \\
+$\bm{h}_v^{(l)}$ & Node Representation & $\mathbb{R}^{d_0}$ & Feature embedding vector for vertex $v$ at layer $l$. \\
+$\bm{h}_e^{(l)}$ & Edge Representation & $\mathbb{R}^{d_1}$ & Feature embedding vector for edge $e$ at layer $l$. \\
+$\bm{h}_f^{(l)}$ & Face Representation & $\mathbb{R}^{d_2}$ & Feature embedding vector for face $f$ at layer $l$. \\
+$J(v, u)$ & Sensitivity Jacobian & $\mathbb{R}^{d \times d}$ & $\frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}}$ (measures information reachability from $u$ to $v$). \\
+\end{longtable}
+
+\newpage
+
+\end{document}

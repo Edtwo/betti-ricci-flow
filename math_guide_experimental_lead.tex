@@ -1,0 +1,432 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{bm}
+
+\tcbuselibrary{theorems,skins,breakable}
+
+% Colors
+\definecolor{primaryblue}{RGB}{24, 76, 120}
+\definecolor{accentteal}{RGB}{18, 130, 138}
+\definecolor{darkgray}{RGB}{45, 55, 72}
+\definecolor{lightbg}{RGB}{247, 250, 252}
+\definecolor{boxborder}{RGB}{203, 213, 225}
+\definecolor{warnbg}{RGB}{254, 243, 199}
+\definecolor{warnborder}{RGB}{217, 119, 6}
+\definecolor{defbg}{RGB}{239, 246, 255}
+\definecolor{defborder}{RGB}{59, 130, 246}
+\definecolor{thmbg}{RGB}{240, 253, 244}
+\definecolor{thmborder}{RGB}{34, 197, 94}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=accentteal,
+    urlcolor=primaryblue
+}
+
+% Page styling
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Betti-Preserving Cellular Forman-Ricci Flow: Complete Mathematical Guide}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+% Theorem environments with tcolorbox
+\newtcbtheorem[number within=section]{mydef}{Definition}{
+    enhanced,
+    colback=defbg,
+    colframe=defborder,
+    fonttitle=\bfseries\color{primaryblue},
+    coltitle=primaryblue,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=defborder, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{def}
+
+\newtcbtheorem[number within=section]{mythm}{Theorem}{
+    enhanced,
+    colback=thmbg,
+    colframe=thmborder,
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=thmborder, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{thm}
+
+\newtcbtheorem[number within=section]{myprop}{Proposition}{
+    enhanced,
+    colback=thmbg,
+    colframe=accentteal,
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=accentteal, arc=3pt},
+    separator sign={:~},
+    arc=4pt,
+    breakable
+}{prop}
+
+\newtcolorbox{conceptbox}[1]{
+    enhanced,
+    colback=lightbg,
+    colframe=primaryblue,
+    title={\textbf{#1}},
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    arc=4pt,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    breakable
+}
+
+\newtcolorbox{intuitionbox}[1]{
+    enhanced,
+    colback=warnbg,
+    colframe=warnborder,
+    title={\textbf{Intuition \& High School Analogy: #1}},
+    fonttitle=\bfseries\color{darkgray},
+    coltitle=darkgray,
+    arc=4pt,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    breakable
+}
+
+\title{\Huge\bfseries\color{primaryblue} Experimental Lead: Advanced Mathematics Guide\\[0.5em]
+\Large\color{accentteal} A Comprehensive, High-School-to-Advanced Reference for\\
+\textit{Betti-Preserving Cellular Forman-Ricci Flow (BP-CFRF)}}
+
+\author{\textbf{Research Reference Manual} \\
+Algebraic Topology $\bullet$ Differential Geometry \\
+Spectral Graph Theory $\bullet$ Cellular Neural Networks}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Role Focus: Experimental Validation \& Optimization}
+As the Experimental Lead (2nd Author), your role is heavily grounded in calculus, statistics, linear algebra, and network evaluation. You must understand how the loss surface is navigated, how over-squashing is quantified via metrics like Effective Resistance and Long-Range Dependency, and how the neural message passing is implemented.
+
+
+\section{Introduction \& High School Foundation Primer}
+
+Before diving into advanced geometry and algebraic topology, we review the fundamental building blocks of mathematics that underpin this research.
+
+\subsection{Graphs, Sets, and Notation}
+
+\begin{mydef}{Graph}{graph}
+A \textbf{graph} $G = (V, E)$ is a discrete structure consisting of:
+\begin{itemize}[leftmargin=1.5em]
+    \item A set of \textbf{vertices} (or \textbf{nodes}) $V = \{v_1, v_2, \dots, v_n\}$ representing entities. The number of vertices is denoted $|V| = n$.
+    \item A set of \textbf{edges} $E = \{e_1, e_2, \dots, e_m\}$ representing pairwise connections. Each edge $e \in E$ is a pair $(u, v)$ where $u, v \in V$. The number of edges is denoted $|E| = m$.
+\end{itemize}
+\end{mydef}
+
+\begin{conceptbox}{Key Graph Variables \& Definitions}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Neighborhood $N(u)$}: The set of all vertices connected to $u$ by an edge:
+    \begin{equation}
+        N(u) = \{v \in V \mid (u, v) \in E\}
+    \end{equation}
+    \item \textbf{Closed Neighborhood $N[u]$}: The neighborhood of $u$ including $u$ itself: $N[u] = N(u) \cup \{u\}$.
+    \item \textbf{Degree $\deg(u)$}: The total number of edges connected to vertex $u$:
+    \begin{equation}
+        \deg(u) = |N(u)|
+    \end{equation}
+    \item \textbf{Adjacency Matrix $A \in \mathbb{R}^{n \times n}$}: A square table (matrix) where:
+    \begin{equation}
+        A_{uv} = \begin{cases} 1 & \text{if } (u,v) \in E \\ 0 & \text{otherwise} \end{cases}
+    \end{equation}
+    \item \textbf{Degree Matrix $D \in \mathbb{R}^{n \times n}$}: A diagonal matrix containing node degrees: $D_{uu} = \deg(u)$ and $D_{uv} = 0$ for $u \neq v$.
+\end{itemize}
+\end{conceptbox}
+
+\begin{intuitionbox}{What is a graph in real life?}
+Think of a social network:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Vertices ($V$)}: People in the school.
+    \item \textbf{Edges ($E$)}: Friendships between pairs of people.
+    \item \textbf{Degree $\deg(u)$}: How many friends person $u$ has.
+    \item \textbf{Adjacency Matrix $A$}: A grid with everyone's name on both rows and columns, with a $1$ if two people are friends, and a $0$ if they are not.
+\end{itemize}
+\end{intuitionbox}
+
+\subsection{Linear Algebra Essentials}
+
+\begin{conceptbox}{Vectors, Matrices, and Operators}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Vector ($\bm{x} \in \mathbb{R}^n$)}: An ordered list of $n$ numbers, e.g., features or measurements assigned to vertices: $\bm{x} = [x_1, x_2, \dots, x_n]^T$.
+    \item \textbf{Matrix Transpose ($M^T$)}: Flipping a matrix over its diagonal, converting rows into columns. If $M \in \mathbb{R}^{n \times m}$, then $M^T \in \mathbb{R}^{m \times n}$.
+    \item \textbf{Matrix Multiplication}: For $M \in \mathbb{R}^{n \times k}$ and $N \in \mathbb{R}^{k \times m}$, the entry $(MN)_{ij} = \sum_{p=1}^k M_{ip} N_{pj}$.
+    \item \textbf{Null Space / Kernel ($\ker(M)$)}: The set of all vectors $\bm{x}$ that get mapped to zero:
+    \begin{equation}
+        \ker(M) = \{\bm{x} \mid M \bm{x} = \bm{0}\}
+    \end{equation}
+    The dimension of the kernel is called the \textbf{nullity}: $\mathrm{nullity}(M) = \dim(\ker(M))$.
+    \item \textbf{Image / Range / Column Space ($\mathrm{im}(M)$)}: The set of all possible outputs $M\bm{x}$. The dimension is the \textbf{rank}:
+    \begin{equation}
+        \mathrm{rank}(M) = \dim(\mathrm{im}(M))
+    \end{equation}
+    \item \textbf{The Rank-Nullity Theorem}: For any linear transformation represented by a matrix $M$ with $c$ columns:
+    \begin{equation}
+        \text{Number of Columns } c = \mathrm{rank}(M) + \mathrm{nullity}(M) = \dim(\mathrm{im}(M)) + \dim(\ker(M))
+    \end{equation}
+    \textit{High School Meaning}: Every column dimension either creates an output direction ($\mathrm{rank}$) or collapses to zero ($\mathrm{nullity}$).
+    \item \textbf{Eigenvalues and Eigenvectors}: A non-zero vector $\bm{v}$ is an eigenvector of a square matrix $M$ with eigenvalue $\lambda$ if:
+    \begin{equation}
+        M \bm{v} = \lambda \bm{v}
+    \end{equation}
+    This means multiplying $M$ by $\bm{v}$ does not rotate $\bm{v}$, it only stretches or shrinks it by the factor $\lambda$.
+    \item \textbf{Positive Semi-Definite (PSD) Matrix}: A symmetric matrix $M = M^T$ is PSD (written $M \succeq 0$) if for every non-zero vector $\bm{x}$, $\bm{x}^T M \bm{x} \ge 0$. All eigenvalues of a PSD matrix are non-negative ($\lambda_i \ge 0$).
+\end{itemize}
+\end{conceptbox}
+
+\subsection{Calculus, Jacobians, and Gradients}
+
+In multi-layer neural networks, information flows from input node features $\bm{x}_u^{(0)}$ to output node representations $\bm{h}_v^{(L)}$ after $L$ layers.
+
+\begin{mydef}{The Jacobian Matrix and Sensitivity}{jacobian}
+Let $\bm{h}_v^{(L)} \in \mathbb{R}^d$ be the output representation vector at node $v$, and let $\bm{x}_u^{(0)} \in \mathbb{R}^d$ be the input feature vector at node $u$. The \textbf{Jacobian matrix} $J(v, u) = \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \in \mathbb{R}^{d \times d}$ is the matrix of all partial derivatives:
+\begin{equation}
+    \left[ \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right]_{ij} = \frac{\partial [\bm{h}_v^{(L)}]_i}{\partial [\bm{x}_u^{(0)}]_j}
+\end{equation}
+The total sensitivity is quantified by the \textbf{Frobenius norm}:
+\begin{equation}
+    \left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\|_F = \sqrt{\sum_{i=1}^d \sum_{j=1}^d \left( \frac{\partial [\bm{h}_v^{(L)}]_i}{\partial [\bm{x}_u^{(0)}]_j} \right)^2}
+\end{equation}
+\end{mydef}
+
+\begin{intuitionbox}{What does the Jacobian sensitivity measure?}
+In high school physics/calculus, the derivative $\frac{dy}{dx}$ tells you ``if I wiggle $x$ by a tiny amount $\Delta x$, how much does $y$ wiggle by?''
+\begin{itemize}[leftmargin=1.5em]
+    \item If $\left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\|_F \approx 0$, then changing the information at node $u$ has \textbf{zero effect} on node $v$. Node $v$ is completely deaf to node $u$.
+    \item If the sensitivity decays exponentially with distance, $\left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\| \le C e^{-\alpha d(u,v)}$, the network suffers from \textbf{over-squashing}: distant nodes cannot communicate!
+\end{itemize}
+\end{intuitionbox}
+
+\newpage
+
+\section{The Over-Squashing Problem in Graph Neural Networks}
+
+\subsection{Graph Neural Networks (GNNs) and Spatial Message Passing}
+
+Standard Graph Neural Networks compute representations using iterative 1-hop message passing.
+
+\begin{conceptbox}{Message Passing Neural Networks (MPNN)}
+At each layer $l \in \{0, 1, \dots, L-1\}$, the feature vector $\bm{h}_v^{(l+1)}$ of node $v$ is computed as:
+\begin{equation}
+    \bm{m}_v^{(l+1)} = \bigoplus_{u \in N(v)} \text{MSG}\left(\bm{h}_u^{(l)}, \bm{h}_v^{(l)}, \bm{e}_{uv}\right)
+\end{equation}
+\begin{equation}
+    \bm{h}_v^{(l+1)} = \text{UPDATE}\left(\bm{h}_v^{(l)}, \bm{m}_v^{(l+1)}\right)
+\end{equation}
+where $\bigoplus$ is a permutation-invariant aggregation operator (e.g., $\sum$, $\mathrm{mean}$, $\max$).
+\end{conceptbox}
+
+\subsection{Specific Architectural Formulations}
+
+\paragraph{1. Graph Convolutional Network (GCN):}
+\begin{equation}
+    \bm{h}_v^{(l+1)} = \sigma\left( \sum_{u \in N(v) \cup \{v\}} \frac{1}{\sqrt{\tilde{\deg}(v) \tilde{\deg}(u)}} W^{(l)} \bm{h}_u^{(l)} \right)
+\end{equation}
+In matrix notation, adding self-loops $\tilde{A} = A + I_n$ and $\tilde{D}_{uu} = \sum_v \tilde{A}_{uv}$:
+\begin{equation}
+    H^{(l+1)} = \sigma\left( \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)} \right)
+\end{equation}
+
+\paragraph{2. Graph Isomorphism Network (GIN):}
+\begin{equation}
+    \bm{h}_v^{(l+1)} = \text{MLP}^{(l)}\left( (1 + \epsilon^{(l)}) \bm{h}_v^{(l)} + \sum_{u \in N(v)} \bm{h}_u^{(l)} \right)
+\end{equation}
+where $\epsilon$ is a learnable or fixed scalar parameter, and $\text{MLP}$ is a multi-layer perceptron.
+
+\paragraph{3. Graph Attention Network (GAT):}
+\begin{equation}
+    \bm{h}_v^{(l+1)} = \sigma\left( \sum_{u \in N(v) \cup \{v\}} \alpha_{vu} W^{(l)} \bm{h}_u^{(l)} \right)
+\end{equation}
+where the attention weights $\alpha_{vu}$ are normalized softmax coefficients:
+\begin{equation}
+    \alpha_{vu} = \frac{\exp\left(\text{LeakyReLU}\left(\bm{a}^T [W\bm{h}_v \parallel W\bm{h}_u]\right)\right)}{\sum_{k \in N(v) \cup \{v\}} \exp\left(\text{LeakyReLU}\left(\bm{a}^T [W\bm{h}_v \parallel W\bm{h}_k]\right)\right)}
+\end{equation}
+
+\subsection{Why Standard GNNs Fail: Expressivity and Over-Squashing}
+
+\begin{conceptbox}{Two Fatal Limitations of Standard GNNs}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{1-Weisfeiler-Leman (1-WL) Expressivity Limit}: Standard GNNs cannot count triangles, cliques, or distinguish non-isomorphic graphs with the same local degree distributions (Morris et al., 2019; Xu et al., 2018).
+    \item \textbf{Metric Over-Squashing}: In a graph with average degree $d$, the number of $L$-hop neighbors grows exponentially as $O(d^L)$. To send information from these $O(d^L)$ nodes to a single destination node, all messages must squeeze into a single vector $\bm{h}_v \in \mathbb{R}^H$ of fixed size $H$ (e.g., $H=64$).
+\end{enumerate}
+\end{conceptbox}
+
+\begin{intuitionbox}{The Funnel Analogy}
+Imagine 10,000 students all trying to shout their names through a narrow funnel into a single telephone receiver simultaneously. The sound gets distorted and garbled into noise. This is \textbf{over-squashing}. 
+Narrow bridges connecting large clusters act as the narrow stem of the funnel.
+\end{intuitionbox}
+
+\newpage
+
+\section{Effective Resistance and Electrical Networks}
+
+\subsection{The Electrical Circuit Analogy}
+
+Consider the 1-skeleton of a cell complex as a physical electrical circuit:
+\begin{itemize}[leftmargin=1.5em]
+    \item Every edge $e = (u,v)$ is a resistor with resistance $r_e = \frac{1}{w_e}$ (conductance $w_e$).
+    \item If we inject $1\text{ Ampere}$ of electrical current into node $u$ and extract it from node $v$, a voltage difference $V_u - V_v$ develops.
+    \item By Ohm's Law ($V = I R$), the \textbf{Effective Resistance} $R_{\mathrm{eff}}(u, v)$ is precisely this voltage difference:
+    \begin{equation}
+        R_{\mathrm{eff}}(u, v) = \frac{V_u - V_v}{1\text{ Amp}}
+    \end{equation}
+\end{itemize}
+
+\subsection{Matrix Formulation via the Pseudo-Inverse}
+
+\begin{mydef}{Effective Resistance Matrix}{effres}
+Let $\Delta_0 = B_1 W_1 B_1^T$ be the graph Laplacian. Let $\Delta_0^\dagger$ denote the Moore-Penrose pseudo-inverse of $\Delta_0$. For any pair of nodes $u, v \in X_0$:
+\begin{equation}
+    R_{\mathrm{eff}}(u, v) = (\bm{e}_u - \bm{e}_v)^T \Delta_0^\dagger (\bm{e}_u - \bm{e}_v) = \Delta_0^\dagger(u,u) + \Delta_0^\dagger(v,v) - 2\Delta_0^\dagger(u,v)
+\end{equation}
+where $\bm{e}_u$ is the standard basis indicator vector (a $1$ at index $u$, zeros elsewhere).
+\end{mydef}
+
+\begin{mydef}{Total Effective Resistance $R_{\mathrm{tot}}$}{totalres}
+The \textbf{total effective resistance} of the complex is the sum over all unordered pairs of nodes:
+\begin{equation}
+    R_{\mathrm{tot}}(X) = \frac{1}{2} \sum_{u \in X_0} \sum_{v \in X_0} R_{\mathrm{eff}}(u, v) = \sum_{u < v} R_{\mathrm{eff}}(u, v) = n \cdot \mathrm{Tr}(\Delta_0^\dagger)
+\end{equation}
+\end{mydef}
+
+\begin{intuitionbox}{Why is Effective Resistance a Measure of Bottlenecks?}
+\begin{itemize}[leftmargin=1.5em]
+    \item In a dense cluster (like a clique), there are dozens of parallel pathways between any two nodes. By the high school parallel resistance rule ($\frac{1}{R_{\text{total}}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots$), having many parallel paths makes $R_{\mathrm{eff}}$ \textbf{extremely small}.
+    \item In a narrow bridge, all current is forced through a single path in series. The resistance is \textbf{very high}.
+    \item Black et al. (2023) proved that the sensitivity of GNN message passing is lower-bounded inversely by effective resistance:
+    \begin{equation}
+        \left\| \frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}} \right\|_F \ge \frac{\text{Constant}}{R_{\mathrm{eff}}(u,v)}
+    \end{equation}
+    \textbf{Therefore: Minimizing $R_{\mathrm{tot}}$ provably demolishes over-squashing bottlenecks!}
+\end{itemize}
+\end{intuitionbox}
+
+\newpage
+
+\section{Cellular Neural Networks (CWN): Architecture \& Message Passing}
+
+\subsection{Multi-Level Message Passing Equations}
+
+Unlike standard GNNs that operate only on nodes, Cellular Neural Networks (Bodnar et al., 2021) pass messages simultaneously across \textbf{0-cells (nodes), 1-cells (edges), and 2-cells (faces)}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.1]
+    % Boxes
+    \node[draw=primaryblue, fill=defbg, rounded corners, minimum width=3cm, minimum height=1.2cm, align=center] (node_box) at (0, 3) {\bfseries 0-Cells (Nodes)\\\small $\bm{h}_v \in \mathbb{R}^{d_0}$};
+    \node[draw=accentteal, fill=thmbg, rounded corners, minimum width=3cm, minimum height=1.2cm, align=center] (edge_box) at (6, 3) {\bfseries 1-Cells (Edges)\\\small $\bm{h}_e \in \mathbb{R}^{d_1}$};
+    \node[draw=warnborder, fill=warnbg, rounded corners, minimum width=3cm, minimum height=1.2cm, align=center] (face_box) at (12, 3) {\bfseries 2-Cells (Faces)\\\small $\bm{h}_f \in \mathbb{R}^{d_2}$};
+    
+    % Arrows
+    \draw[<->, ultra thick, color=primaryblue] (node_box) -- node[midway, above] {\small Boundary $B_1$} node[midway, below] {\small Incidence} (edge_box);
+    \draw[<->, ultra thick, color=accentteal] (edge_box) -- node[midway, above] {\small Boundary $B_2$} node[midway, below] {\small Incidence} (face_box);
+    \draw[->, thick, loop above, color=primaryblue] (node_box) to node {\small Adjacency $A_0$} (node_box);
+    \draw[->, thick, loop above, color=accentteal] (edge_box) to node {\small Hodge $\Delta_1^{\text{down}}, \Delta_1^{\text{up}}$} (edge_box);
+\end{tikzpicture}
+\caption{Hierarchical message passing pathways in Cellular Neural Networks (CWNs).}
+\end{figure}
+
+\begin{conceptbox}{Exact CWN Layer Mathematical Equations}
+For layer $l \in \{0, \dots, L-1\}$:
+
+\paragraph{1. 0-Cell (Node) Representation Update:}
+\begin{equation}
+    \bm{h}_v^{(l+1)} = \sigma\left( W_{\mathrm{self}}^0 \bm{h}_v^{(l)} + \sum_{u \in N(v)} W_{\mathrm{adj}}^0 \bm{h}_u^{(l)} + \sum_{e \in E(v)} W_{\mathrm{from\_edge}}^0 \bm{h}_e^{(l)} \right)
+\end{equation}
+In matrix notation:
+\begin{equation}
+    H_0^{(l+1)} = \sigma\left( H_0^{(l)} W_{\mathrm{self}}^0 + A_0 H_0^{(l)} W_{\mathrm{adj}}^0 + |B_1| H_1^{(l)} W_{\mathrm{from\_edge}}^0 \right)
+\end{equation}
+
+\paragraph{2. 1-Cell (Edge) Representation Update:}
+\begin{align}
+    \bm{h}_e^{(l+1)} = \sigma\Biggl( W_{\mathrm{self}}^1 \bm{h}_e^{(l)} &+ \sum_{v \in \partial e} W_{\mathrm{from\_node}}^1 \bm{h}_v^{(l)} + \left(\Delta_1^{\mathrm{down}} H_1^{(l)}\right)_e W_{\mathrm{down}}^1 \notag \\
+    &+ \left(\Delta_1^{\mathrm{up}} H_1^{(l)}\right)_e W_{\mathrm{up}}^1 + \sum_{f \succ e} W_{\mathrm{from\_face}}^1 \bm{h}_f^{(l)} \Biggr)
+\end{align}
+In matrix notation:
+\begin{align}
+    H_1^{(l+1)} = \sigma\Biggl( &H_1^{(l)} W_{\mathrm{self}}^1 + |B_1|^T H_0^{(l)} W_{\mathrm{from\_node}}^1 + \Delta_1^{\mathrm{down}} H_1^{(l)} W_{\mathrm{down}}^1 \notag \\
+    &+ \Delta_1^{\mathrm{up}} H_1^{(l)} W_{\mathrm{up}}^1 + |B_2| H_2^{(l)} W_{\mathrm{from\_face}}^1 \Biggr)
+\end{align}
+
+\paragraph{3. 2-Cell (Face) Representation Update:}
+\begin{equation}
+    \bm{h}_f^{(l+1)} = \sigma\left( W_{\mathrm{self}}^2 \bm{h}_f^{(l)} + \sum_{e \in \partial f} W_{\mathrm{from\_edge}}^2 \bm{h}_e^{(l)} \right)
+\end{equation}
+In matrix notation:
+\begin{equation}
+    H_2^{(l+1)} = \sigma\left( H_2^{(l)} W_{\mathrm{self}}^2 + |B_2|^T H_1^{(l)} W_{\mathrm{from\_edge}}^2 \right)
+\end{equation}
+\end{conceptbox}
+
+\newpage
+
+\section{Comprehensive Master Table of Variables and Symbols}
+
+\begin{longtable}{p{0.17\textwidth} p{0.20\textwidth} p{0.16\textwidth} p{0.37\textwidth}}
+\caption{Definitive Mathematical Variable Glossary for BP-CFRF and Cell Complexes.} \label{tab:glossary} \\
+\toprule
+\textbf{Symbol} & \textbf{Name / Type} & \textbf{Dimension / Domain} & \textbf{Mathematical Role \& Meaning} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Name / Type} & \textbf{Dimension / Domain} & \textbf{Mathematical Role \& Meaning} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$X = (X_0, X_1, X_2)$ & 2-Cell Complex & Topological Space & Set of vertices ($X_0$), edges ($X_1$), and faces ($X_2$). \\
+$n_0, n_1, n_2$ & Cell Counts & $\mathbb{Z}_{> 0}$ & Number of 0-cells ($|X_0|$), 1-cells ($|X_1|$), and 2-cells ($|X_2|$). \\
+$\partial_k$ & Boundary Operator & Map $C_k \to C_{k-1}$ & Sends a $k$-cell to its oriented $(k-1)$-boundary. \\
+$B_1$ & Boundary Matrix 1 & $\mathbb{R}^{n_0 \times n_1}$ & Incidence matrix from edges to vertices ($\partial_1(u,v) = v - u$). \\
+$B_2$ & Boundary Matrix 2 & $\mathbb{R}^{n_1 \times n_2}$ & Incidence matrix from faces to edges ($\partial_2 f = \sum e_i$). \\
+$\beta_0$ & 0-th Betti Number & $\mathbb{Z}_{\ge 0}$ & Number of connected components ($|X_0| - \mathrm{rank}(B_1)$). \\
+$\beta_1$ & 1-st Betti Number & $\mathbb{Z}_{\ge 0}$ & Number of 1D independent holes ($|X_1| - \mathrm{rank}(B_1) - \mathrm{rank}(B_2)$). \\
+$\beta_2$ & 2-nd Betti Number & $\mathbb{Z}_{\ge 0}$ & Number of enclosed 2D cavities ($|X_2| - \mathrm{rank}(B_2)$). \\
+$\chi(X)$ & Euler Characteristic & $\mathbb{Z}$ & Topological invariant: $|X_0| - |X_1| + |X_2| = \beta_0 - \beta_1 + \beta_2$. \\
+$W_1 = \mathrm{diag}(w_e)$ & Edge Conductances & $\mathbb{R}^{n_1 \times n_1}_{> 0}$ & Diagonal matrix of positive edge weights. \\
+$W_2 = \mathrm{diag}(w_f)$ & Face Weights & $\mathbb{R}^{n_2 \times n_2}_{> 0}$ & Diagonal matrix of face weights ($w_f = \frac{1}{|f|}\sum_{e \in \partial f} w_e$). \\
+$\Delta_0$ & Hodge 0-Laplacian & $\mathbb{R}^{n_0 \times n_0}$ & Standard graph Laplacian $B_1 W_1 B_1^T$. \\
+$\Delta_1^{\mathrm{down}}$ & Down-Laplacian & $\mathbb{R}^{n_1 \times n_1}$ & Vertex-mediated edge diffusion $W_1 B_1^T B_1$. \\
+$\Delta_1^{\mathrm{up}}$ & Up-Laplacian & $\mathbb{R}^{n_1 \times n_1}$ & Face-mediated edge diffusion $B_2 W_2 B_2^T W_1^{-1}$. \\
+$\Delta_1$ & Hodge 1-Laplacian & $\mathbb{R}^{n_1 \times n_1}$ & Total edge Laplacian $\Delta_1^{\mathrm{down}} + \Delta_1^{\mathrm{up}}$. \\
+$\tilde{\Delta}_1$ & Symmetrized $\Delta_1$ & $\mathbb{R}^{n_1 \times n_1}$ & Symmetrized PSD operator $W_1^{1/2} B_1^T B_1 W_1^{1/2} + W_1^{-1/2} B_2 W_2 B_2^T W_1^{-1/2}$. \\
+$\lambda_1(\Delta_1)$ & Hodge Spectral Gap & $\mathbb{R}_{\ge 0}$ & Smallest strictly positive eigenvalue of $\Delta_1$. \\
+$\mathrm{Ric}_F(e)$ & Forman-Ricci Curvature & $\mathbb{R}$ & Curvature of edge $e$ (bottleneck metric). \\
+$\gamma(e)$ & Triangle Count & $\mathbb{Z}_{\ge 0}$ & Number of triangular 2-cells sharing edge $e$. \\
+$R_{\mathrm{eff}}(u, v)$ & Effective Resistance & $\mathbb{R}_{\ge 0}$ & Electrical resistance between nodes $u$ and $v$. \\
+$R_{\mathrm{tot}}$ & Total Effective Resistance & $\mathbb{R}_{\ge 0}$ & Sum of all pairwise effective resistances: $\sum_{u < v} R_{\mathrm{eff}}(u,v)$. \\
+$\tau$ & Curvature Threshold & $\mathbb{R}$ (default $-1.0$) & Threshold below which edges are identified as bottlenecks. \\
+$\eta$ & Learning Rate & $\mathbb{R}_{> 0}$ (default $0.15$) & Step size for continuous Ricci flow weight updates. \\
+$\bm{h}_v^{(l)}$ & Node Representation & $\mathbb{R}^{d_0}$ & Feature embedding vector for vertex $v$ at layer $l$. \\
+$\bm{h}_e^{(l)}$ & Edge Representation & $\mathbb{R}^{d_1}$ & Feature embedding vector for edge $e$ at layer $l$. \\
+$\bm{h}_f^{(l)}$ & Face Representation & $\mathbb{R}^{d_2}$ & Feature embedding vector for face $f$ at layer $l$. \\
+$J(v, u)$ & Sensitivity Jacobian & $\mathbb{R}^{d \times d}$ & $\frac{\partial \bm{h}_v^{(L)}}{\partial \bm{x}_u^{(0)}}$ (measures information reachability from $u$ to $v$). \\
+\end{longtable}
+
+\newpage
+
+\end{document}

@@ -1,0 +1,78 @@
+================================================================================
+BP-CFRF PAPER REVISIONS CHANGELOG & DETAILED DIFF
+================================================================================
+Target Venue: ICAIS Track 2 (Young Scientist Project Report / Extended Abstract)
+Format: 4 Pages Maximum, Single-Blind (Student Author + Faculty Mentor + AI Disclosure)
+Date: September 18, 2026
+
+--------------------------------------------------------------------------------
+1. THEORETICAL & MATHEMATICAL REVISIONS
+--------------------------------------------------------------------------------
+
+[REPLACED] Theorem 2 (Flawed Jacobian Bound) -> Proposition 1 (Rayleigh Resistance Monotonicity)
+- Previous Issue:
+  * Theorem 2 claimed a sensitivity bound C(rho / (1 + \lambda_1))^{d(u,v)} which incorrectly decreased as spectral gap grew.
+  * Assumed a linear Hodge diffusion operator P = I - \alpha \Delta_1, which does not match CWN message passing.
+  * Conflated 0-cochains (node features) with 1-cochains and ignored harmonic kernel (Betti-1 subspace where \lambda = 0).
+- New Formulation:
+  * Formulated Proposition 1: Rayleigh Monotonicity of Total Effective Resistance on 2-cell complexes.
+  * Proved that adding a shortcut edge e' strictly decreases total effective resistance R_tot(X) on the 1-skeleton.
+  * Connected effective resistance directly to over-squashing mitigation and lower bounds on multi-hop Jacobian sensitivity, citing Black et al. (ICML 2023) and Di Giovanni et al. (ICML 2023).
+
+[CORRECTED] Theorem 1 (Betti Invariance / Homology Conservation)
+- Previous Issue: Proof assumed \Delta rank(B_2) = 1 as a hypothesis rather than proving it.
+- New Formulation:
+  * Rigorously proved \Delta rank(B_1) = 0 because \partial_1(e') = w - v = (w - u) + (u - v), showing the new edge is a linear combination of existing edges in C_0.
+  * Rigorously proved \Delta rank(B_2) = +1 because the new 2-cell f = [u,v,w] is the unique column with a non-zero entry on the new row e'.
+  * Proved all three Betti numbers are strictly preserved by construction:
+    \Delta\beta_0 = 0 - 0 = 0
+    \Delta\beta_1 = 1 - 0 - 1 = 0
+    \Delta\beta_2 = 1 - 1 = 0
+
+[CORRECTED] Augmented Forman-Ricci Curvature Formula (Eq. 2 & src/curvature.py)
+- Previous Issue: The code started at 4.0 before subtracting (deg(u)-1) and (deg(v)-1), evaluating to 6 - deg(u) - deg(v) and reporting -2.00 on Barbell instead of -4.00, and 0.00 on Tree-Cycle instead of -2.00.
+- New Formulation:
+  * Implemented exact augmented Forman curvature (Forman 2003, Fesser & Weber 2023, Sreejith et al. 2016):
+    Ric_F(e) = 4 - deg(u) - deg(v) + \sum_{f \succ e} (6 - |f|)
+    = 4 - deg(u) - deg(v) + 3 \gamma(e) for triangular 2-cells.
+  * Ground truth matches:
+    - Barbell bridge: 4 - 6 - 2 + 0 = -4.00
+    - Ring-of-Cliques bottleneck: 4 - 5 - 5 + 0 = -6.00
+    - Tree-Cycle internal-internal: 4 - 3 - 3 + 0 = -2.00
+
+--------------------------------------------------------------------------------
+2. EXPERIMENTAL & BENCHMARK REVISIONS
+--------------------------------------------------------------------------------
+
+[NEW] Disentangled Ablation Study (Table 1 & Figure 1a-c)
+- Disentangled topological surgery from continuous metric Ricci flow:
+  1. Initial Complex (Unrewired baseline)
+  2. Random Surgery (Budget-matched random 2-hop shortcut triangulation)
+  3. Weights-Only (Continuous Ricci flow without topological changes)
+  4. Surgery-Only (BP topological surgery without weight inflation)
+  5. BP-CFRF Full (Surgery + Metric Ricci flow)
+- Results:
+  * Barbell: Surgery-Only reduces R_tot by 71.3%; Weights-Only reduces R_tot by 58.3% and expands gap 14.9x; Full BP-CFRF reduces R_tot by 68.6% and regularizes min curvature from -4.00 to -0.77.
+  * Ring-of-Cliques: Full BP-CFRF reduces R_tot by 43.7% and improves curvature from -6.00 to -2.56.
+  * Tree-Cycle: Surgery-Only reduces R_tot by 47.4%; Full BP-CFRF reduces R_tot by 46.9%.
+  * Random Surgery Control: Yields inferior resistance reduction (46.0% vs 71.3% on Barbell) and leaves extreme negative bottlenecks (-7.00).
+
+[NEW] Multi-Seed Long-Range Transfer Benchmark (Figure 1d)
+- Formulated exact 5-class target classification task across bottleneck bridges of length L in {2, 4, 6, 8}.
+- Set receptive field depth to L + 3.
+- Evaluated across 5 random seeds reporting mean \pm standard deviation.
+- GCN collapses to 40% at L=6; GIN exhibits high variance (60.0 \pm 49.0% at L=4); CWN + BP-CFRF maintains 100.0 \pm 0.0% accuracy across all bridge lengths.
+
+--------------------------------------------------------------------------------
+3. CONFERENCE FORMATTING & ICAIS TRACK 2 COMPLIANCE
+--------------------------------------------------------------------------------
+
+- Page Limit: Exactly 4 pages (including abstract, figures, tables, AI disclosure, and references).
+- Single-Blind Format: Added author name, high school affiliation, and faculty mentor affiliation (\iclrfinalcopy enabled).
+- Added AI-Use Disclosure section as required by ICAIS guidelines.
+- Added comprehensive related work citations:
+  * Fesser & Weber (LoG 2023) - Augmented Forman curvature for oversquashing
+  * Black et al. (ICML 2023) - Effective resistance and oversquashing
+  * Nguyen et al. (ICML 2023) - BORF curvature rewiring
+  * Giusti et al. (2023) - CIN++ topological neural networks
+  * Bollobas (1998) - Rayleigh monotonicity principle

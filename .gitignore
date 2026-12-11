@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+# personal documents (minors' contact info, mentor letter)
+consent_form_*
+author_consent_forms.*
+mentor_endorsement_letter*
+mentor_letter_page-*
