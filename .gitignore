@@ -6,3 +6,13 @@ consent_form_*
 author_consent_forms.*
 mentor_endorsement_letter*
 mentor_letter_page-*
+
+# LaTeX build intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
